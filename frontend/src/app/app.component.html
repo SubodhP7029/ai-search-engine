@@ -1,0 +1,73 @@
+<main class="shell">
+  <section class="search-surface">
+    <div class="brand-row">
+      <div class="mark">AI</div>
+      <div>
+        <h1>AI Search Engine</h1>
+        <p>{{ health ? health.model + ' with ' + health.searchTool : 'Backend status pending' }}</p>
+      </div>
+    </div>
+
+    <form class="search-box" (ngSubmit)="runSearch()">
+      <input
+        name="query"
+        [(ngModel)]="query"
+        placeholder="Search anything with current web context"
+        autocomplete="off"
+        [disabled]="loading">
+      <button type="submit" [disabled]="loading || query.trim().length < 3">
+        {{ loading ? 'Searching' : 'Search' }}
+      </button>
+    </form>
+
+    <div class="controls">
+      <div class="segmented" aria-label="Search mode">
+        <button type="button" [class.active]="mode === 'quick'" (click)="mode = 'quick'">Quick</button>
+        <button type="button" [class.active]="mode === 'deep'" (click)="mode = 'deep'">Deep</button>
+      </div>
+      <input [(ngModel)]="domainText" name="domains" placeholder="Limit domains, comma separated">
+      <input [(ngModel)]="country" name="country" placeholder="Country code">
+      <input [(ngModel)]="city" name="city" placeholder="City">
+      <input [(ngModel)]="timezone" name="timezone" placeholder="Timezone">
+    </div>
+
+    <div class="suggestions">
+      <button type="button" *ngFor="let item of recentQueries" (click)="runSearch(item)">{{ item }}</button>
+    </div>
+  </section>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <section class="loading" *ngIf="loading">
+    <span></span>
+    <p>Searching live web results and composing an answer...</p>
+  </section>
+
+  <section class="results" *ngIf="result && !loading">
+    <article class="answer-card">
+      <div class="meta">
+        <span>{{ result.mode | titlecase }} search</span>
+        <span>{{ result.elapsedMs }} ms</span>
+        <span>{{ result.citations.length }} citations</span>
+      </div>
+      <h2>{{ result.query }}</h2>
+      <div class="answer">
+        <p *ngFor="let paragraph of paragraphs(result.answer)">{{ paragraph }}</p>
+      </div>
+    </article>
+
+    <aside class="source-panel">
+      <h3>Citations</h3>
+      <a class="source" *ngFor="let citation of result.citations" [href]="citation.url" target="_blank" rel="noreferrer">
+        <strong>{{ citation.title }}</strong>
+        <span>{{ host(citation.url) }}</span>
+      </a>
+
+      <h3 *ngIf="result.sources.length">Sources Consulted</h3>
+      <a class="source compact" *ngFor="let source of result.sources" [href]="source.url" target="_blank" rel="noreferrer">
+        <strong>{{ source.title }}</strong>
+        <span>{{ host(source.url) }}</span>
+      </a>
+    </aside>
+  </section>
+</main>
